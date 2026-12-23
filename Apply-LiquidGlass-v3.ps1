@@ -40,6 +40,126 @@ $revealBg     = '<SolidColorBrush Color="#14FFFFFF"/>'
 $revealBorder = '<RevealBorderBrush Color="#3AFFFFFF" TargetTheme="1" Opacity="0.65" FallbackColor="#3AFFFFFF"/>'
 $tileHoverBg  = '<SolidColorBrush Color="#14FFFFFF"/>'
 
+# 0. Auto-install Windhawk & the 5 required official mods if missing
+try {
+    $whExe = "C:\Program Files\Windhawk\windhawk.exe"
+    $clang = "C:\Program Files\Windhawk\Compiler\bin\clang++.exe"
+    $inc   = "C:\Program Files\Windhawk\Compiler\include"
+    $modsSrcDir = "C:\ProgramData\Windhawk\ModsSource"
+    $modsDll64  = "C:\ProgramData\Windhawk\Engine\Mods\64"
+    $modsDll32  = "C:\ProgramData\Windhawk\Engine\Mods\32"
+
+    if (-not (Test-Path $whExe)) {
+        Log "Windhawk not found. Downloading official installer..."
+        $whSetup = Join-Path $env:TEMP "windhawk_setup.exe"
+        Invoke-WebRequest -Uri "https://ramensoftware.com/downloads/windhawk_setup.exe" -OutFile $whSetup -UseBasicParsing
+        Log "Installing Windhawk silently..."
+        Start-Process -FilePath $whSetup -ArgumentList '/S' -Wait
+        Remove-Item $whSetup -Force -ErrorAction SilentlyContinue
+        for ($i = 0; $i -lt 30 -and -not (Test-Path $clang); $i++) {
+            Start-Sleep -Seconds 1
+        }
+        if (-not (Test-Path $whExe)) {
+            Log "ERROR: Windhawk failed to install. Please install from https://windhawk.net/ and re-run."
+        } else {
+            Log "Windhawk installed successfully."
+        }
+    }
+
+    if (-not (Test-Path $modsSrcDir)) { New-Item -ItemType Directory -Path $modsSrcDir -Force | Out-Null }
+    if (-not (Test-Path $modsDll64))  { New-Item -ItemType Directory -Path $modsDll64  -Force | Out-Null }
+    if (-not (Test-Path $modsDll32))  { New-Item -ItemType Directory -Path $modsDll32  -Force | Out-Null }
+
+    $lib64 = Get-ChildItem "C:\Program Files\Windhawk\Engine" -Recurse -Filter "windhawk.lib" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Directory.Name -eq '64' } | Select-Object -First 1 -ExpandProperty FullName
+    $lib32 = Get-ChildItem "C:\Program Files\Windhawk\Engine" -Recurse -Filter "windhawk.lib" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Directory.Name -eq '32' } | Select-Object -First 1 -ExpandProperty FullName
+
+    function Ensure-WindhawkMod([string]$ModId) {
+        $modKey = "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$ModId"
+        $srcPath = Join-Path $modsSrcDir "$ModId.wh.cpp"
+        $existing = Get-ItemProperty -Path $modKey -ErrorAction SilentlyContinue
+        if ($existing -and $existing.LibraryFileName -and (Test-Path (Join-Path $modsDll64 $existing.LibraryFileName)) -and (Test-Path $srcPath)) {
+            Log "Dependency already installed: $ModId ($($existing.LibraryFileName))"
+            return
+        }
+
+        $url = "https://raw.githubusercontent.com/ramensoftware/windhawk-mods/main/mods/$ModId.wh.cpp"
+        Log "Downloading official mod: $ModId..."
+        Invoke-WebRequest -Uri $url -OutFile $srcPath -UseBasicParsing
+
+        $headerLines = Get-Content -Path $srcPath -Encoding UTF8 -TotalCount 100
+        $inMeta = $false
+        $ver = "1.0"
+        $arch = ""
+        $includes = @()
+        $excludes = @()
+        $extraOpts = @()
+        foreach ($line in $headerLines) {
+            if ($line -match '^//\s*==WindhawkMod==\s*$') { $inMeta = $true; continue }
+            if ($line -match '^//\s*==/WindhawkMod==\s*$') { break }
+            if (-not $inMeta) { continue }
+            if ($line -match '^//\s*@version\s+(.+)$') { $ver = $Matches[1].Trim() }
+            elseif ($line -match '^//\s*@architecture\s+(.+)$') { $arch = $Matches[1].Trim() }
+            elseif ($line -match '^//\s*@include\s+(.+)$') { $includes += $Matches[1].Trim() }
+            elseif ($line -match '^//\s*@exclude\s+(.+)$') { $excludes += $Matches[1].Trim() }
+            elseif ($line -match '^//\s*@compilerOptions\s+(.+)$') { $extraOpts = ($Matches[1].Trim() -split '\s+') | Where-Object { $_ } }
+        }
+
+        if (-not (Test-Path $clang) -or -not (Test-Path $inc) -or -not $lib64) {
+            Log "WARNING: Windhawk compiler not available yet; downloaded $ModId to ModsSource. Compile it in Windhawk UI."
+            return
+        }
+
+        $dllName = "${ModId}_${ver}_auto.dll"
+        $out64 = Join-Path $modsDll64 $dllName
+        Log "Compiling $ModId (x86-64, v$ver)..."
+        & $clang -target x86_64-w64-mingw32 -std=c++23 -O2 -shared -DUNICODE -D_UNICODE -DWH_MOD "-DWH_MOD_ID=L`"$ModId`"" "-DWH_MOD_VERSION=L`"$ver`"" -I "$inc" -include windhawk_api.h "$srcPath" "$lib64" -o "$out64" @extraOpts "-Wl,--export-all-symbols" 2>&1 | ForEach-Object { Log "clang64[$ModId]: $_" }
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $out64)) {
+            Log "WARNING: Failed compiling $ModId (x86-64, exit=$LASTEXITCODE). Install it from Windhawk catalog."
+            return
+        }
+
+        if (-not $arch -and $lib32) {
+            $out32 = Join-Path $modsDll32 $dllName
+            Log "Compiling $ModId (x86, v$ver)..."
+            & $clang -target i686-w64-mingw32 -std=c++23 -O2 -shared -DUNICODE -D_UNICODE -DWH_MOD "-DWH_MOD_ID=L`"$ModId`"" "-DWH_MOD_VERSION=L`"$ver`"" -I "$inc" -include windhawk_api.h "$srcPath" "$lib32" -o "$out32" @extraOpts "-Wl,--export-all-symbols" 2>&1 | ForEach-Object { Log "clang32[$ModId]: $_" }
+            if ($LASTEXITCODE -ne 0) {
+                Log "WARNING: Failed compiling 32-bit DLL for $ModId (exit=$LASTEXITCODE); continuing with 64-bit."
+            }
+        }
+
+        if (-not (Test-Path $modKey)) { New-Item -Path $modKey -Force | Out-Null }
+        Set-ItemProperty -Path $modKey -Name "LibraryFileName" -Value $dllName -Type String
+        Set-ItemProperty -Path $modKey -Name "Version" -Value $ver -Type String
+        Set-ItemProperty -Path $modKey -Name "Architecture" -Value $arch -Type String
+        Set-ItemProperty -Path $modKey -Name "Include" -Value ($includes -join '|') -Type String
+        if ($excludes.Count -gt 0) {
+            Set-ItemProperty -Path $modKey -Name "Exclude" -Value ($excludes -join '|') -Type String
+        }
+        Set-ItemProperty -Path $modKey -Name "Disabled" -Value 0 -Type DWord
+        Set-ItemProperty -Path $modKey -Name "SettingsChangeTime" -Value $unixNow -Type DWord
+        Log "Registered official mod: $ModId ($dllName)"
+    }
+
+    $requiredMods = @(
+        "windows-11-start-menu-styler",
+        "windows-11-notification-center-styler",
+        "windows-11-taskbar-styler",
+        "windows-11-file-explorer-styler",
+        "windows-animations"
+    )
+    foreach ($m in $requiredMods) {
+        try {
+            Ensure-WindhawkMod $m
+        } catch {
+            Log "ERROR ensuring mod ${m}: $_"
+        }
+    }
+} catch {
+    Log "ERROR dependency bootstrap: $_"
+}
+
 # 1. Install local@liquid-glass-system v2.0.0
 try {
     $srcCpp = Join-Path $PSScriptRoot "local@liquid-glass-system.wh.cpp"

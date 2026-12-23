@@ -35,14 +35,17 @@ Cristal líquido **neutro** (sin tonos azulados) con **70% de transparencia**, *
   - `windows-11-file-explorer-styler`
   - `windows-animations`
 
-## Instalación / Installation
+## Instalación en 1 clic / 1-Click Installation
 
-1. Instala Windhawk y los 5 mods oficiales listados arriba.
-2. En Windhawk, crea un mod local con el contenido de `local@liquid-glass-system.wh.cpp` y compílalo (**Compile**). *(También enviado al catálogo oficial `ramensoftware/windhawk-mods`.)*
-3. Ejecuta `Apply-LiquidGlass-v3.ps1` como **Administrador** desde PowerShell 7:
-   ```powershell
-   pwsh -NoProfile -ExecutionPolicy Bypass -File .\Apply-LiquidGlass-v3.ps1
-   ```
+1. Descarga el ZIP del repositorio ([main.zip](https://github.com/abderosa7-blip/liquid-glass-windhawk/archive/refs/heads/main.zip)) y descomprímelo.
+2. Haz doble clic en **`Install-LiquidGlass.cmd`** y acepta el permiso de Administrador.
+
+El instalador hace todo automáticamente:
+- Instala **Windhawk** si aún no está en tu PC.
+- Descarga, compila y activa los **5 mods oficiales requeridos** (`windows-11-start-menu-styler`, `windows-11-notification-center-styler`, `windows-11-taskbar-styler`, `windows-11-file-explorer-styler`, `windows-animations`).
+- Compila e instala `local@liquid-glass-system` y aplica todos los ajustes de cristal líquido neutro.
+
+*(Alternativa manual: abre PowerShell como Administrador y ejecuta `.\Apply-LiquidGlass-v3.ps1`.)*
 
 ## Nota de seguridad / Security Note
 
