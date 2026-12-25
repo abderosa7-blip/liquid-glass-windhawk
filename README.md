@@ -42,6 +42,7 @@ All settings are editable inside Windhawk (**Mods → Liquid Glass System → Se
 ## Notes & Boundaries
 
 - **Security:** Never hooks or modifies `consent.exe` (UAC / Secure Desktop).
+- **Compatibility / Conflicts (XAML Diagnostics):** Cannot run simultaneously with other XAML Diagnostics consumers in the same shell processes (*Windows 11 Taskbar Styler*, *Windows 11 Start Menu Styler*, *Windows 11 Notification Center Styler*, *Windows 11 File Explorer Styler*, *UWPSpy*, and *TranslucentTB*). Disable those mods/tools when enabling this mod.
 - **Third-party apps:** Chrome and other user apps remain solid.
 - **Energy Saver:** UWP/WinUI shell surfaces (Taskbar, Start Menu, Search, Notification Center, Calendar, Quick Settings, Media) blur even when Energy Saver is ON; Windows DWM disables Win32 acrylic blur on classic File Explorer client areas while Energy Saver is ON.
 - **Acknowledgements:** XAML Diagnostics TAP injection, D2D1 `CompositionEffect` blur brush, and GDI alpha text patterns follow established MIT-licensed Windhawk community techniques (notably by `m417z`).

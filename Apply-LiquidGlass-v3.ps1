@@ -78,7 +78,7 @@ if ((Test-Path $clang) -and $lib64 -and (Test-Path $lib64)) {
         "-target", "x86_64-w64-mingw32",
         "-Wl,--export-all-symbols",
         "-o", $dstDll,
-        "-ldwmapi", "-lole32", "-loleaut32", "-lruntimeobject", "-luxtheme", "-lgdi32", "-lmsimg32", "-lcomctl32"
+        "-ldwmapi", "-lole32", "-loleaut32", "-lruntimeobject", "-luxtheme", "-lgdi32"
     )
     & $clang @compileArgs
     if ($LASTEXITCODE -eq 0 -and (Test-Path $dstDll)) {
