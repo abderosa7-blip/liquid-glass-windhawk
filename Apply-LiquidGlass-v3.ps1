@@ -10,7 +10,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host "=====================================================" -ForegroundColor White
-Write-Host "  Liquid Glass System v3.0.0 (All-in-One Standalone)" -ForegroundColor Cyan
+Write-Host "  Liquid Glass System v3.1.0 (All-in-One Standalone)" -ForegroundColor Cyan
 Write-Host "  Zero external mods | Zero PDB downloads | Neutral" -ForegroundColor Gray
 Write-Host "=====================================================" -ForegroundColor White
 
@@ -49,7 +49,7 @@ $dstCpp = Join-Path $modsSourceDir "local@liquid-glass-system.wh.cpp"
 Copy-Item -Path $srcCpp -Destination $dstCpp -Force
 
 # 3. Compile standalone v3.0.0 mod locally (no external mod downloads, no PDBs)
-$modVersion = "3.0.0"
+$modVersion = "3.1.0"
 $buildNum = [int64]([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() % 1000000)
 $dllName = "local@liquid-glass-system_${modVersion}_${buildNum}.dll"
 $dstDll = Join-Path $modsBinDir $dllName
@@ -138,10 +138,13 @@ foreach ($k in @(
     "enableNotificationCenter",
     "enableFileExplorer",
     "enableMenusAndDialogs",
-    "enableSpecularPulse"
+    "enableSpecularPulse",
+    "enableDynamicLightRefraction"
 )) {
     Set-ItemProperty -Path $modSet -Name $k -Value 1 -Type DWord
 }
+Set-ItemProperty -Path $modSet -Name "ambientLightStrength" -Value 45 -Type DWord
+Set-ItemProperty -Path $modSet -Name "refractionStrength" -Value 50 -Type DWord
 Set-ItemProperty -Path $modSet -Name "blurAmount" -Value 9 -Type DWord
 Set-ItemProperty -Path $modSet -Name "tintOpacityPercent" -Value 30 -Type DWord
 Set-ItemProperty -Path $modSet -Name "springStiffness" -Value 520 -Type DWord
@@ -151,7 +154,7 @@ Set-ItemProperty -Path $modSet -Name "causticColorHex" -Value "FFFFFF" -Type Str
 Set-ItemProperty -Path $modSet -Name "settledRimColorHex" -Value "888888" -Type String
 Write-Host "[3/4] Enabled local@liquid-glass-system v$modVersion (70% transparent / 30% blur, neutral)." -ForegroundColor Green
 
-# Restart shell processes cleanly so every host loads v3.0.0 fresh
+# Restart shell processes cleanly so every host loads v3.1.0 fresh
 Write-Host "[4/4] Restarting Windows shell processes..." -ForegroundColor Cyan
 foreach ($p in @("StartMenuExperienceHost", "SearchHost", "ShellExperienceHost", "ShellHost", "explorer")) {
     Stop-Process -Name $p -Force -ErrorAction SilentlyContinue

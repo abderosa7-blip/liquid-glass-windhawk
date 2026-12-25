@@ -1,4 +1,4 @@
-# Liquid Glass System v3.0 — Standalone All-in-One for Windhawk (Windows 11)
+# Liquid Glass System v3.1 — Standalone All-in-One for Windhawk (Windows 11)
 
 A **100% self-contained, zero-dependency** Windhawk mod that applies a **neutral crystal Liquid Glass** aesthetic (**70% transparent / 30% blur, zero blue/cyan tint**) across the Windows 11 (24H2+) shell — **with NO other Windhawk mods or PDB symbol downloads required**.
 
@@ -14,7 +14,7 @@ A **100% self-contained, zero-dependency** Windhawk mod that applies a **neutral
 
 The installer automatically:
 - Downloads and installs **Windhawk** silently if it isn't installed yet.
-- Compiles and activates **only** `local@liquid-glass-system.wh.cpp` (`v3.0.0`) with **zero external mod downloads**.
+- Compiles and activates **only** `local@liquid-glass-system.wh.cpp` (`v3.1.0`) with **zero external mod downloads**.
 - Disables conflicting official styler mods *only if already present* (so they don't compete for XAML Diagnostics). Other mods such as `windows-animations` are left untouched.
 - Restarts shell hosts cleanly (`explorer.exe`, `StartMenuExperienceHost.exe`, `SearchHost.exe`, `ShellExperienceHost.exe`, `ShellHost.exe`).
 
@@ -34,6 +34,7 @@ The installer automatically:
 All settings are editable inside Windhawk (**Mods → Liquid Glass System → Settings**):
 - **Transparency:** `tintOpacityPercent = 30` (**70% transparent**)
 - **Blur:** `blurAmount = 9` (**~30% blur**)
+- **Dynamic Inter-Window Light & Caustic Borders:** `enableDynamicLightRefraction = true`, `ambientLightStrength = 45`, `refractionStrength = 50` (100% GPU `Windows.UI.Composition` D2D1 effect graph; live ambient bloom and dual-radius light-gathering borders react to windows behind the glass while staying neutral over pure black/white).
 - **Neutral Rim Colors:** `causticColorHex = "FFFFFF"`, `settledRimColorHex = "888888"` (zero blue tint)
 - **Spring Physics:** `springStiffness = 520`, `springDamping = 12`, `animationDurationMs = 520`
 - **Full Restore:** Disabling the mod or toggling any section cleanly restores original DWM attributes and XAML properties.
