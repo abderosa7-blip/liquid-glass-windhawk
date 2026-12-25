@@ -45,6 +45,14 @@ All settings are editable inside Windhawk (**Mods → Liquid Glass System → Se
 - **Energy Saver:** UWP/WinUI shell surfaces (Taskbar, Start Menu, Search, Notification Center, Calendar, Quick Settings, Media) blur even when Energy Saver is ON; Windows DWM disables Win32 acrylic blur on classic File Explorer client areas while Energy Saver is ON.
 - **Acknowledgements:** XAML Diagnostics TAP injection, D2D1 `CompositionEffect` blur brush, and GDI alpha text patterns follow established MIT-licensed Windhawk community techniques (notably by `m417z`).
 
+## Support / Donaciones
+
+Liquid Glass System is free and open source. If you'd like to support future updates, voluntary donations are welcome via PayPal:
+
+- [Donate via PayPal](https://www.paypal.com/donate/?business=6KK84LKXZEK24&no_recurring=0&item_name=Liquid+Glass+System+for+Windhawk&currency_code=USD)
+
+*Liquid Glass System es gratuito y de código abierto. Si te resulta útil, puedes apoyar su desarrollo de forma voluntaria mediante PayPal.*
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
