@@ -1,56 +1,50 @@
-# Liquid Glass System for Windows 11 (Windhawk Pack)
+# Liquid Glass System v3.0 — Standalone All-in-One for Windhawk (Windows 11)
 
-Cristal líquido **neutro** (sin tonos azulados) con **70% de transparencia**, **30% de desenfoque (`BlurAmount="9"`)** y **animaciones con física de rebote tipo agua** para Windows 11 (24H2+), usando únicamente **Windhawk** (sin apps externas en segundo plano).
-
-*Neutral Liquid Glass pack for Windows 11 (24H2+): 70% transparent, 30% blur, zero blue tint, water-bounce spring physics, built strictly for Windhawk.*
+A **100% self-contained, zero-dependency** Windhawk mod that applies a **neutral crystal Liquid Glass** aesthetic (**70% transparent / 30% blur, zero blue/cyan tint**) across the Windows 11 (24H2+) shell — **with NO other Windhawk mods or PDB symbol downloads required**.
 
 ![Windows 11 Search with Neutral Liquid Glass](screenshots/search-glass.png)
 
 ![Search Options Frosted Glass Menu](screenshots/search-options-menu.png)
 
----
+## One-Click Install
 
-## Qué incluye / What's included
+1. Download the repository ZIP: **[liquid-glass-windhawk-main.zip](https://github.com/abderosa7-blip/liquid-glass-windhawk/archive/refs/heads/main.zip)**
+2. Extract the folder and double-click **`Install-LiquidGlass.cmd`**.
+3. Approve the standard Windows Administrator (UAC) prompt.
 
-- **`local@liquid-glass-system.wh.cpp` (v2.0.0)** — Mod de Windhawk:
-  - Física de rebote amortiguado (`stiffness=520`, `damping=12`) en bordes especulares neutros (`#FFFFFF` → `#888888`).
-  - Desenfoque acrílico real neutro (`ACCENT_ENABLE_ACRYLICBLURBEHIND`, `0x4D1E1E1E`) en menús modernos de escritorio (`PopupWindowSiteBridge`) y menús/sub-submenús clásicos (`#32768`).
-  - Cuadros de diálogo estándar del sistema (`#32770`: Ejecutar, Propiedades, confirmaciones) con `DWMSBT_TRANSIENTWINDOW` oscuro y texto legible.
-  - Mantiene intactos los hosts WinUI transparentes (`CoreWindow`, `IslandWindow`) y **no modifica apps de terceros** (Chrome, etc.) ni el escritorio seguro de UAC (`consent.exe`).
-- **`Apply-LiquidGlass-v3.ps1`** — Instalador todo-en-uno para los estilos de Windhawk:
-  - **Centro de notificaciones, Calendario, Configuración rápida y Multimedia (`windows-11-notification-center-styler`)**
-  - **Barra de tareas, tooltip flotante, vista previa y OSD de volumen (`windows-11-taskbar-styler`)**
-  - **Menú Inicio (con hover discreto igualado a la barra) y Búsqueda WebView2 limpia (`windows-11-start-menu-styler`, `#menuContainer` esmerilado legible, tooltip único sin duplicado de `.MouseHoverTooltip::before` y sin luz residual en esquinas)**
-  - **Explorador de archivos, menú contextual y submenús (`windows-11-file-explorer-styler`)**
-  - **Animaciones de ventanas fluidas (`windows-animations`: `swell` + `perlin`)**
+The installer automatically:
+- Downloads and installs **Windhawk** silently if it isn't installed yet.
+- Compiles and activates **only** `local@liquid-glass-system.wh.cpp` (`v3.0.0`) with **zero external mod downloads**.
+- Disables conflicting official styler mods *only if already present* (so they don't compete for XAML Diagnostics). Other mods such as `windows-animations` are left untouched.
+- Restarts shell hosts cleanly (`explorer.exe`, `StartMenuExperienceHost.exe`, `SearchHost.exe`, `ShellExperienceHost.exe`, `ShellHost.exe`).
 
-## Requisitos / Requirements
+## What's Styled in This Single Mod
 
-- Windows 11 (probado en 24H2 Build 26100, Modo oscuro y Efectos de transparencia activados).
-- PowerShell 7 (`pwsh.exe`).
-- [Windhawk](https://windhawk.net/) instalado con los 5 mods oficiales:
-  - `windows-11-start-menu-styler`
-  - `windows-11-notification-center-styler`
-  - `windows-11-taskbar-styler`
-  - `windows-11-file-explorer-styler`
-  - `windows-animations`
+| Shell Surface | Process | Highlights |
+| --- | --- | --- |
+| **Taskbar, Tooltips & Volume OSD** | `explorer.exe` | Floating rounded neutral glass bar, tooltips, hover flyouts, overflow panel, Alt+Tab, Snap picker, discrete hover bounce |
+| **Start Menu** | `StartMenuExperienceHost.exe` | Unified neutral glass shell, clean borders, subtle taskbar-matched tile hover & spring bounce |
+| **Windows Search (+ WebView2)** | `SearchHost.exe` | Outer glass frame, frosted readable `•••` `#menuContainer` dropdown, single rounded `Options` tooltip, zero corner spotlight |
+| **Notification Center, Calendar, Quick Settings & Media** | `ShellExperienceHost.exe`, `ShellHost.exe` | Real neutral glass blur (even with Energy Saver ON), transparent inner layers, 18px corners, diagonal specular rim, bouncy controls |
+| **File Explorer & Desktop Context Menus** | `explorer.exe` | WinUI 3 rounded glass tabs/address bar/toolbar/menu flyouts, neutral acrylic backdrop (`CabinetWClass`, skips Control Panel), alpha-aware GDI text |
+| **Native Menus & Top-Level Dialogs** | `explorer.exe`, `rundll32.exe` | Rounded glass `#32768` / `PopupWindowSiteBridge` menus and top-level `#32770` dialogs with **under-damped spring border animation** (`#FFFFFF` → `#888888`) |
 
-## Instalación en 1 clic / 1-Click Installation
+## Defaults & Customization
 
-1. Descarga el ZIP del repositorio ([main.zip](https://github.com/abderosa7-blip/liquid-glass-windhawk/archive/refs/heads/main.zip)) y descomprímelo.
-2. Haz doble clic en **`Install-LiquidGlass.cmd`** y acepta el permiso de Administrador.
+All settings are editable inside Windhawk (**Mods → Liquid Glass System → Settings**):
+- **Transparency:** `tintOpacityPercent = 30` (**70% transparent**)
+- **Blur:** `blurAmount = 9` (**~30% blur**)
+- **Neutral Rim Colors:** `causticColorHex = "FFFFFF"`, `settledRimColorHex = "888888"` (zero blue tint)
+- **Spring Physics:** `springStiffness = 520`, `springDamping = 12`, `animationDurationMs = 520`
+- **Full Restore:** Disabling the mod or toggling any section cleanly restores original DWM attributes and XAML properties.
 
-El instalador hace todo automáticamente:
-- Instala **Windhawk** si aún no está en tu PC.
-- Descarga, compila y activa los **5 mods oficiales requeridos** (`windows-11-start-menu-styler`, `windows-11-notification-center-styler`, `windows-11-taskbar-styler`, `windows-11-file-explorer-styler`, `windows-animations`).
-- Compila e instala `local@liquid-glass-system` y aplica todos los ajustes de cristal líquido neutro.
+## Notes & Boundaries
 
-*(Alternativa manual: abre PowerShell como Administrador y ejecuta `.\Apply-LiquidGlass-v3.ps1`.)*
+- **Security:** Never hooks or modifies `consent.exe` (UAC / Secure Desktop).
+- **Third-party apps:** Chrome and other user apps remain solid.
+- **Energy Saver:** UWP/WinUI shell surfaces (Taskbar, Start Menu, Search, Notification Center, Calendar, Quick Settings, Media) blur even when Energy Saver is ON; Windows DWM disables Win32 acrylic blur on classic File Explorer client areas while Energy Saver is ON.
+- **Acknowledgements:** XAML Diagnostics TAP injection, D2D1 `CompositionEffect` blur brush, and GDI alpha text patterns follow established MIT-licensed Windhawk community techniques (notably by `m417z`).
 
-## Nota de seguridad / Security Note
+## License
 
-Windows aísla `consent.exe` (Control de Cuentas de Usuario / UAC) en el *Secure Desktop* por seguridad. Este paquete nunca inyecta ni desactiva el *Secure Desktop*, y deja todas las aplicaciones de terceros (como Google Chrome) sólidas.
-
-## Licencia / License
-
-[MIT](LICENSE)
+MIT — see [LICENSE](LICENSE).
